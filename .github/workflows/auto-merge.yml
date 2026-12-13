@@ -1,0 +1,72 @@
+name: Auto-merge
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+  pull_request:
+    types: [unlabeled, ready_for_review]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request') ||
+      github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: auto-merge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+    steps:
+      - name: Mesclar, se o PR puder entrar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+        run: |
+          number=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq "[.[] | select(.state == \"open\" and .head.sha == \"$SHA\")][0].number // empty")
+          if [ -z "$number" ]; then
+            echo "Nenhum PR aberto com o commit ${SHA:0:7} como último."
+            exit 0
+          fi
+
+          pr=$(gh api "repos/$REPO/pulls/$number")
+          title=$(jq -r .title <<<"$pr")
+          author=$(jq -r .user.login <<<"$pr")
+          from_fork=$(jq -r '.head.repo.full_name != .base.repo.full_name' <<<"$pr")
+          is_draft=$(jq -r .draft <<<"$pr")
+          on_hold=$(jq -r '[.labels[].name] | index("segurar") != null' <<<"$pr")
+
+          skip() {
+            echo "::notice title=Auto-merge::PR #$number: $1"
+            exit 0
+          }
+
+          [ "$from_fork" = "false" ] || skip "vem de um fork; precisa de revisão."
+          [ "$is_draft" = "false" ] || skip "está em rascunho."
+          [ "$on_hold" = "false" ] || skip "tem o rótulo \"segurar\"."
+          if [ "$author" = "dependabot[bot]" ]; then
+            case "$title" in
+              *"the actions group"* | *"the patch group"*) ;;
+              *) skip "atualização do Dependabot fora dos grupos actions e patch; precisa de revisão." ;;
+            esac
+          fi
+
+          ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request" \
+            --jq '.workflow_runs[0] | if . == null then "pendente" else (.conclusion // .status) end')
+          [ "$ci" = "success" ] || skip "CI do commit ${SHA:0:7}: $ci."
+
+          behind=$(gh api "repos/$REPO/compare/master...$SHA" --jq .behind_by)
+          [ "$behind" = "0" ] || skip "está $behind commit(s) atrás da master; clique em \"Update branch\"."
+
+          gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA" \
+            --subject "$title (#$number)" --body "Mesclado automaticamente: CI aprovada."
+          echo "::notice title=Auto-merge::PR #$number mesclado."

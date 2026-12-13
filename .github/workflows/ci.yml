@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  workflows:
+    name: Workflows (actionlint e zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -sSfL -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  actionlint.tar.gz" | sha256sum --check --quiet
+          tar xzf actionlint.tar.gz actionlint
+          # shellcheck disable=SC2016
+          format='{{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}}::{{$err.Message}}
+          {{end}}'
+          if ! ./actionlint -format "$format" 2> actionlint.log; then
+            [ -s actionlint.log ] && echo "::error title=actionlint::$(tr '\n' ' ' < actionlint.log)"
+            exit 1
+          fi
+
+      - name: zizmor
+        env:
+          VERSION: 1.32.0
+        run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
+
+  analise:
+    name: Análise (RuboCop, Brakeman e auditorias)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: RuboCop
+        run: bin/rubocop --format github
+
+      - name: Brakeman
+        run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+
+      - name: Gems com falha conhecida
+        run: bin/bundler-audit check --update
+
+      - name: JavaScript com falha conhecida
+        run: bin/importmap audit
+
+  testes:
+    name: Testes (RSpec, com navegador)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: Banco de teste
+        run: bin/rails db:test:prepare
+
+      - name: RSpec
+        run: bundle exec rspec
+
+      - name: Cobertura
+        run: |
+          cobertura=$(ruby -rjson -e 'r = JSON.parse(File.read("coverage/.last_run.json"))["result"]; puts "#{r["line"]}% das linhas e #{r["branch"]}% dos desvios"')
+          echo "::notice title=Cobertura::$cobertura executados pelos testes"
+
+      - name: Telas dos testes que falharam
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: telas-dos-testes
+          path: tmp/capybara
+          retention-days: 7
+          if-no-files-found: ignore

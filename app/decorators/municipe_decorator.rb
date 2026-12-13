@@ -1,25 +1,33 @@
-# frozen_string_literal: true
+class MunicipeDecorator
+  attr_reader :municipe
 
-class MunicipeDecorator < Draper::Decorator
-  delegate_all
+  delegate_missing_to :municipe
+
+  def initialize(municipe)
+    @municipe = municipe
+  end
 
   def cpf
-    CPF.new(object.cpf).formatted
+    BrValidators::CPF.format(municipe.cpf)
   end
 
-  def birthdate
-    I18n.l object.birthdate
-  end
-
-  def status
-    if object.status
-      I18n.t('activerecord.attributes.municipe.status.active')
-    else
-      I18n.t('activerecord.attributes.municipe.status.inactive')
-    end
+  def cns
+    BrValidators::CNS.format(municipe.cns)
   end
 
   def phone
-    Phonelib.parse(object.phone).national
+    BrValidators::Telefone.format(municipe.phone)
+  end
+
+  def birthdate
+    I18n.l(municipe.birthdate)
+  end
+
+  def status
+    municipe.status? ? "Ativo" : "Inativo"
+  end
+
+  def zipcode
+    BrValidators::CEP.format(municipe.endereco.zipcode)
   end
 end

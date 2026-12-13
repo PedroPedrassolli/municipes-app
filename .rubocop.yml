@@ -1,5 +1,7 @@
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
 AllCops:
-  Excludes:
-    - config/**
-    - db/**
-    - bin/**
+  Exclude:
+    - "db/schema.rb"
+    - "vendor/**/*"
+    - "tmp/**/*"

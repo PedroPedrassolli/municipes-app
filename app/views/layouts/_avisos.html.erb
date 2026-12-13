@@ -1,0 +1,3 @@
+<% flash.each do |tipo, mensagem| %>
+  <p class="aviso aviso-<%= tipo %>" role="<%= tipo == "alert" ? "alert" : "status" %>"><%= mensagem %></p>
+<% end %>

@@ -1,0 +1,34 @@
+<% content_for :title, @municipe.name %>
+
+<div class="titulo">
+  <h1><%= @municipe.name %></h1>
+  <%= link_to "Editar", edit_municipe_path(@municipe), class: "botao" %>
+</div>
+
+<section class="ficha ficha-com-foto" aria-labelledby="dados-pessoais">
+  <%= image_tag @municipe.photo, alt: "Foto de #{@municipe.name}", class: "foto", width: 160, height: 160 %>
+  <div>
+    <h2 id="dados-pessoais">Dados pessoais</h2>
+    <dl>
+      <div><dt>CPF</dt><dd><%= @municipe.cpf %></dd></div>
+      <div><dt>CNS</dt><dd><%= @municipe.cns %></dd></div>
+      <div><dt>E-mail</dt><dd><%= @municipe.email %></dd></div>
+      <div><dt>Telefone</dt><dd><%= @municipe.phone %></dd></div>
+      <div><dt>Nascimento</dt><dd><%= @municipe.birthdate %></dd></div>
+      <div><dt>Situação</dt><dd><%= @municipe.status %></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="ficha" aria-labelledby="endereco">
+  <h2 id="endereco">Endereço</h2>
+  <dl>
+    <div><dt>CEP</dt><dd><%= @municipe.zipcode %></dd></div>
+    <div><dt>Logradouro</dt><dd><%= @municipe.endereco.address %></dd></div>
+    <div><dt>Número e complemento</dt><dd><%= @municipe.endereco.complement %></dd></div>
+    <div><dt>Bairro</dt><dd><%= @municipe.endereco.neighborhood %></dd></div>
+    <div><dt>Cidade</dt><dd><%= @municipe.endereco.city %> (<%= @municipe.endereco.state %>)</dd></div>
+  </dl>
+</section>
+
+<p><%= link_to "Voltar para a lista", root_path %></p>
