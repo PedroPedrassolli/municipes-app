@@ -1,31 +1,45 @@
-<% if @municipes.any? %>
-	<table class="table table-striped table-bordered table-hover">
-		<thead>
-			<tr>
-				<th><%= I18n.t("activerecord.attributes.municipe.name")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.email")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.phone")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.birthdate")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.cpf")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.cns")  %></th>
-				<th><%= I18n.t("activerecord.attributes.municipe.status.one")  %></th>
-				<th><%= I18n.t("titles.actions.one")  %></th>
-			</tr>
-		</thead>
+<% content_for :title, "Cadastrados" %>
 
-		<tbody>
-			<% @municipes.each do |municipe| %>
-			<tr>
-				<td><%= municipe.name %></td>
-				<td><%= municipe.email %></td>
-				<td><%= municipe.phone %></td>
-				<td><%= municipe.birthdate %></td>
-				<td><%= municipe.cpf %></td>
-				<td><%= municipe.cns %></td>
-				<td><%= municipe.status %></td>
-				<td><%= link_to I18n.t('titles.actions.edit'), edit_municipe_path(municipe), class: "btn btn-default btn-success" %></td>
-			</tr>
-			<% end %>
-		</tbody>
-	</table>
+<div class="titulo">
+  <h1>Munícipes cadastrados</h1>
+  <%= link_to "Novo cadastro", new_municipe_path, class: "botao" %>
+</div>
+
+<% if @municipes.any? %>
+  <div class="tabela" role="region" aria-labelledby="legenda-da-lista" tabindex="0">
+    <table>
+      <caption id="legenda-da-lista">
+        <%= pluralize(@municipes.size, "cadastro", plural: "cadastros") %>, em ordem alfabética
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">CPF</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Telefone</th>
+          <th scope="col">Nascimento</th>
+          <th scope="col">Situação</th>
+          <th scope="col"><span class="oculto">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @municipes.each do |municipe| %>
+          <tr>
+            <th scope="row"><%= link_to municipe.name, municipe %></th>
+            <td><%= municipe.cpf %></td>
+            <td><%= municipe.email %></td>
+            <td><%= municipe.phone %></td>
+            <td><%= municipe.birthdate %></td>
+            <td><%= municipe.status %></td>
+            <td><%= link_to "Editar", edit_municipe_path(municipe), aria: { label: "Editar #{municipe.name}" } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="vazio">
+    <p>Nenhum munícipe cadastrado ainda.</p>
+    <%= link_to "Fazer o primeiro cadastro", new_municipe_path %>
+  </div>
 <% end %>

@@ -1,0 +1,12 @@
+<header class="topo">
+  <%= link_to "Munícipes", root_path, class: "marca" %>
+
+  <% if user_signed_in? %>
+    <nav class="menu" aria-label="Principal">
+      <%= link_do_menu "Cadastrados", root_path %>
+      <%= link_do_menu "Novo cadastro", new_municipe_path %>
+      <%= link_do_menu "Minha conta", edit_user_registration_path %>
+      <%= button_to "Sair", destroy_user_session_path, method: :delete, class: "botao-de-texto", form_class: "sair" %>
+    </nav>
+  <% end %>
+</header>

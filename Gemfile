@@ -1,64 +1,33 @@
-# frozen_string_literal: true
+source "https://rubygems.org"
 
-source 'https://rubygems.org'
-git_source(:github) { |repo| "https://github.com/#{repo}.git" }
-
-ruby '3.0.1'
-
-# Draper
-gem 'draper', '4.0.0'
-# PhoneLib
-gem 'phonelib', '0.6.51'
-# CPF/CNPJ
-gem 'cpf_cnpj', '0.5.0'
-# Devise
-gem 'devise', '4.8.0'
-# Bundle edge Rails instead: gem 'rails', github: 'rails/rails', branch: 'main'
-gem 'rails', '~> 6.1.4'
-# Use sqlite3 as the database for Active Record
-gem 'sqlite3', '~> 1.4'
-# Use Puma as the app server
-gem 'puma', '~> 5.0'
-# Use SCSS for stylesheets
-gem 'sass-rails', '>= 6'
-# Transpile app-like JavaScript. Read more: https://github.com/rails/webpacker
-gem 'webpacker', '~> 5.0'
-# Turbolinks makes navigating your web application faster. Read more: https://github.com/turbolinks/turbolinks
-gem 'turbolinks', '~> 5'
-# Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
-gem 'jbuilder', '~> 2.7'
-# Use Redis adapter to run Action Cable in production
-# gem 'redis', '~> 4.0'
-# Use Active Model has_secure_password
-# gem 'bcrypt', '~> 3.1.7'
-
-# Use Active Storage variant
-# gem 'image_processing', '~> 1.2'
-
-# Reduces boot times through caching; required in config/boot.rb
-gem 'bootsnap', '>= 1.4.4', require: false
-
-gem 'simplecov', require: false, group: :test
+gem "rails", "~> 8.1.4"
+gem "propshaft"
+gem "sqlite3", ">= 2.1"
+gem "puma", ">= 5.0"
+gem "importmap-rails"
+gem "stimulus-rails"
+gem "bootsnap", require: false
+gem "devise", "~> 5.0"
+gem "br_validators", "~> 0.3", require: %w[ br_validators br_validators/consulta ]
 
 group :development, :test do
-  gem 'factory_bot_rails', '~> 6.2.0'
-  gem 'ffaker', '~> 2.18.0'
-  gem 'pry-rails'
-  gem 'rails-controller-testing', '~> 0.0.3'
-  gem 'rspec-rails', '~> 5.0.0'
-  gem 'shoulda-matchers', '~> 5.0.0'
+  gem "debug", platforms: %i[ mri ], require: "debug/prelude"
+  gem "brakeman", require: false
+  gem "bundler-audit", require: false
+  gem "rubocop-rails-omakase", require: false
+  gem "rspec-rails", "~> 8.0"
+  gem "factory_bot_rails"
+  gem "ffaker"
 end
 
 group :development do
-  # Access an interactive console on exception pages or by calling 'console' anywhere in the code.
-  gem 'web-console', '>= 4.1.0'
-  # Display performance information such as SQL time and flame graphs for each request in your browser.
-  # Can be configured to work on production as well see: https://github.com/MiniProfiler/rack-mini-profiler/blob/master/README.md
-  gem 'rack-mini-profiler', '~> 2.0'
-  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
-  gem 'rubocop', '~> 1.18', require: false
-  gem 'spring'
+  gem "web-console"
 end
 
-# Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
+group :test do
+  gem "shoulda-matchers", "~> 6.5"
+  gem "simplecov", require: false
+  gem "capybara"
+  gem "cuprite"
+  gem "axe-core-api", require: false
+end

@@ -1,37 +1,20 @@
-<%= render "devise/shared/error_messages", resource: resource %>
+<% content_for :title, "Minha conta" %>
 
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <div class="container">
-    <div class="col">
-      <%= f.label :email, I18n.t('activerecord.attributes.user.email') %><br />
-      <%= f.email_field :email, autofocus: true, class: "form-control" %>
-    </div>
+<div class="estreito">
+  <h1>Minha conta</h1>
+  <%= render "shared/erros", objeto: resource %>
 
-    <div class="col">
-      <%= f.label :password %>
-        <i>
-          <% if @minimum_password_length %>
-            ( <%= I18n.t('activerecord.attributes.user.character_minimum')%>: <%= @minimum_password_length %>
-          <% end %>
-          )
-        </i>
-      <br />
-      <%= f.password_field :password, class: "form-control" %>
-    </div>
+  <%= form_with model: resource, scope: resource_name, url: registration_path(resource_name), method: :put, class: "formulario" do |form| %>
+    <%= campo form, :email, :email_field, autocomplete: "email", required: true %>
+    <%= campo form, :password, :password_field, autocomplete: "new-password", minlength: Devise.password_length.min,
+              dica: "Deixe em branco para manter a senha atual. A nova precisa de pelo menos #{Devise.password_length.min} caracteres." %>
+    <%= campo form, :password_confirmation, :password_field, autocomplete: "new-password" %>
+    <%= campo form, :current_password, :password_field, autocomplete: "current-password", required: true,
+              dica: "Para salvar qualquer mudança, confirme com a senha atual." %>
 
-    <div class="col">
-      <%= f.label :password_confirmation, I18n.t('activerecord.attributes.user.password_confirmation') %><br />
-      <%= f.password_field :password_confirmation, class: "form-control" %>
+    <div class="acoes">
+      <%= form.submit "Salvar", class: "botao" %>
+      <%= link_to "Voltar", root_path %>
     </div>
-
-    <div class="col">
-      <%= f.label :current_password, I18n.t('activerecord.attributes.user.current_password') %><br />
-      <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control" %>
-    </div>
-
-    <div class="col">
-      <%= f.submit I18n.t('titles.actions.save'), class: "btn btn-default btn-primary" %>
-    </div>
-    <%= link_to I18n.t('titles.actions.back'), :back %>
-  </div>
-<% end %>
+  <% end %>
+</div>

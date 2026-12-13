@@ -1,7 +1,9 @@
-# frozen_string_literal: true
-
 Rails.application.routes.draw do
-  root to: 'municipes#index'
-  devise_for :users
-  resources :municipes, except: :destroy
+  devise_for :users, controllers: { sessions: "users/sessions" }
+
+  root "municipes#index"
+  resources :municipes, except: %i[ index destroy ]
+  resources :ceps, only: :show
+
+  get "up" => "rails/health#show", as: :rails_health_check
 end
